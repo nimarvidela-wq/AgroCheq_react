@@ -141,6 +141,39 @@ function App() {
     <div className="contenedor-app">
       <Sidebar pantallaActual={pantallaActual} setPantallaActual={setPantallaActual} />
 
+      <div className="caja-usuario" style={{
+        position: 'fixed',
+        bottom: '16px',
+        left: '16px',
+        zIndex: 900,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+        backgroundColor: 'rgba(0, 0, 0, 0.25)',
+        padding: '10px 12px',
+        borderRadius: '8px',
+        color: '#ffffff',
+        fontSize: '0.82rem'
+      }}>
+        <span>👤 {usuario.nombre}</span>
+        <button
+          type="button"
+          onClick={cerrarSesion}
+          style={{
+            backgroundColor: '#dc2626',
+            color: '#ffffff',
+            border: 'none',
+            borderRadius: '5px',
+            padding: '5px 10px',
+            fontSize: '0.8rem',
+            cursor: 'pointer',
+            fontWeight: 'bold'
+          }}
+        >
+          Cerrar sesión
+        </button>
+      </div>
+
       {pantallaActual === 'inicio' && (
         <Inicio cheques={cheques} cargando={cargando} error={error} />
       )}
@@ -176,39 +209,6 @@ function App() {
           setDiasAlerta={setDiasAlerta}
         />
       )}
-
-      <div style={{
-        position: 'fixed',
-        bottom: '16px',
-        left: '16px',
-        zIndex: 900,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '6px',
-        backgroundColor: 'rgba(0, 0, 0, 0.25)',
-        padding: '10px 12px',
-        borderRadius: '8px',
-        color: '#ffffff',
-        fontSize: '0.82rem'
-      }}>
-        <span>👤 {usuario.nombre}</span>
-        <button
-          type="button"
-          onClick={cerrarSesion}
-          style={{
-            backgroundColor: '#dc2626',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '5px',
-            padding: '5px 10px',
-            fontSize: '0.8rem',
-            cursor: 'pointer',
-            fontWeight: 'bold'
-          }}
-        >
-          Cerrar sesión
-        </button>
-      </div>
     </div>
   )
 }
