@@ -8,12 +8,17 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 const calcularEstadoCheque = (fechaString) => {
   const hoy = new Date();
-  const fechaPago = new Date(fechaString + "T00:00:00");
-  const diferenciaTiempo = fechaPago.getTime() - hoy.getTime();
-  const diferenciaDias = Math.ceil(diferenciaTiempo / (1000 * 3600 * 24));
+  hoy.setHours(0, 0, 0, 0);
 
-  if (diferenciaDias < 0) return 'Vencido';
-  if (diferenciaDias >= 0 && diferenciaDias <= 5) return 'Próximo a vencer';
+  const fechaPago = new Date(fechaString + "T00:00:00");
+  const fechaVencimiento = new Date(fechaPago);
+  fechaVencimiento.setDate(fechaVencimiento.getDate() + 30);
+
+  const diferenciaTiempo = fechaVencimiento.getTime() - hoy.getTime();
+  const diasParaVencer = Math.round(diferenciaTiempo / (1000 * 3600 * 24));
+
+  if (diasParaVencer < 0) return 'Vencido';
+  if (diasParaVencer <= 5) return 'Próximo a vencer';
   return 'Pendiente';
 };
 
