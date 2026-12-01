@@ -14,23 +14,19 @@ async function guardarCheques(cheques) {
 export async function obtenerCheques(req, res, next) {
   try {
     let cheques = await leerCheques();
-    const { banco, buscar } = req.query;
+    const { banco, buscar, usuarioId } = req.query;
+
+    if (usuarioId) {
+      cheques = cheques.filter(
+        (c) => String(c.usuarioId) === String(usuarioId)
+      );
+    }
 
     if (banco) {
       cheques = cheques.filter(
         (c) => c.banco.toLowerCase() === banco.toLowerCase()
       );
-    }
-
-    if (buscar) {
-      const termino = buscar.toLowerCase();
-      cheques = cheques.filter(
-        (c) =>
-          c.proveedor.toLowerCase().includes(termino) ||
-          c.numero.toLowerCase().includes(termino)
-      );
-    }
-
+     }
     res.status(200).json(cheques);
   } catch (error) {
     next(error);
@@ -67,21 +63,22 @@ export async function crearCheque(req, res, next) {
     ) {
       return res.status(400).json({
         error:
-          'Datos inválidos. Se requiere numero, proveedor, banco, fechaPago y un monto numérico mayor a 0.'
+          'Datos inválidos. Se requiere numero, proveedor, banco, fechaPago y monto mayor a 0'
       });
     }
 
     const cheques = await leerCheques();
-    const nuevoId =
-      cheques.length > 0 ? Math.max(...cheques.map((c) => c.id)) + 1 : 1;
+    const nuevoId = cheques.length > 0 ? Math.max(...cheques.map((c) => c.id)) + 1 : 1;
 
     const nuevoCheque = {
       id: nuevoId,
-      numero: String(numero),
-      proveedor: String(proveedor),
-      banco: String(banco),
+      numero,
+      proveedor,
+      banco,
       monto,
-      fechaPago: String(fechaPago)
+      fechaPago,
+      estado: 'Pendiente',
+      usuarioId: req.body.usuarioId || null
     };
 
     cheques.push(nuevoCheque);

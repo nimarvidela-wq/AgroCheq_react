@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import chequesRoutes from './routes/chequesRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import {
   registrarPeticion,
   rutaNoEncontrada,
@@ -19,6 +20,8 @@ app.get('/api/salud', (req, res) => {
 });
 
 app.use('/api/cheques', chequesRoutes);
+app.use('/api/cheques', chequesRoutes);
+app.use('/api/auth', authRoutes);
 
 app.use(rutaNoEncontrada);
 app.use(manejarErrores);
