@@ -93,7 +93,14 @@ export async function crearCheque(req, res, next) {
 export async function actualizarCheque(req, res, next) {
   try {
     const id = Number(req.params.id);
-    const { numero, proveedor, banco, monto, fechaPago } = req.body || {};
+    const { numero, proveedor, banco, monto, fechaPago, estado } = req.body;
+
+    const cheques = await leerCheques();
+    const indice = cheques.findIndex((c) => c.id === id);
+
+    if (indice === -1) {
+      return res.status(404).json({ error: 'Cheque no encontrado' });
+    }
 
     if (
       !numero ||
@@ -104,24 +111,18 @@ export async function actualizarCheque(req, res, next) {
       monto <= 0
     ) {
       return res.status(400).json({
-        error: 'Datos inválidos para actualizar el cheque.'
+        error: 'Datos inválidos para actualizar el cheque'
       });
     }
 
-    const cheques = await leerCheques();
-    const indice = cheques.findIndex((c) => c.id === id);
-
-    if (indice === -1) {
-      return res.status(404).json({ error: 'Cheque no encontrado' });
-    }
-
     cheques[indice] = {
-      id,
-      numero: String(numero),
-      proveedor: String(proveedor),
-      banco: String(banco),
+      ...cheques[indice],
+      numero,
+      proveedor,
+      banco,
       monto,
-      fechaPago: String(fechaPago)
+      fechaPago,
+      estado: estado || cheques[indice].estado
     };
 
     await guardarCheques(cheques);

@@ -89,6 +89,27 @@ function App() {
         usuarioId: usuario.id
       })
     });
+    // PUT: Editar cheque existente en el servidor y actualizar estado global
+  const editarCheque = async (id, datosActualizados) => {
+    const respuesta = await fetch(`${API_URL}/cheques/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...datosActualizados,
+        usuarioId: usuario.id
+      })
+    });
+
+    const data = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(data.error || 'No se pudo actualizar el cheque');
+    }
+
+    setChequesCrudos(prevCheques =>
+      prevCheques.map(cheque => (cheque.id === id ? data : cheque))
+    );
+  };
 
     const data = await respuesta.json();
 
@@ -130,6 +151,7 @@ function App() {
           cargando={cargando}
           error={error}
           onCrearCheque={crearCheque}
+          onEditarCheque={editarCheque}
           onEliminarCheque={eliminarCheque}
         />
       )}
