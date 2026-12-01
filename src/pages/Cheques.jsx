@@ -3,7 +3,6 @@ import TarjetaResumen from '../components/TarjetaResumen'
 import EtiquetaEstado from '../components/EtiquetaEstado'
 
 export default function Cheques({ cheques, cargando, error, onCrearCheque, onEditarCheque, onEliminarCheque }) {
-  // Estados para filtros, modal y mensajes
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('Todos');
   const [filtroBanco, setFiltroBanco] = useState('Todos');
@@ -12,7 +11,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
   const [errorModal, setErrorModal] = useState(null);
   const [mensajeExito, setMensajeExito] = useState(null);
 
-  // Estados para el formulario controlado
   const [nuevoNumero, setNuevoNumero] = useState('');
   const [nuevoProveedor, setNuevoProveedor] = useState('');
   const [nuevoBanco, setNuevoBanco] = useState('Nación');
@@ -30,7 +28,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     setTimeout(() => setMensajeExito(null), 3500);
   };
 
-  // Filtrado avanzado (Buscador + Selects)
   const chequesFiltrados = cheques.filter(cheque => {
     const textoBusqueda = busqueda.toLowerCase();
     const coincideTexto =
@@ -44,7 +41,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     return coincideTexto && coincideEstado && coincideBanco;
   });
 
-  // Cálculos matemáticos sobre los cheques actuales
   const totalCheques = cheques.length;
   const totalProximos = cheques.filter(c => c.estado === 'Próximo a vencer').length;
   const totalPendientes = cheques.filter(c => c.estado === 'Pendiente').length;
@@ -78,7 +74,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     setErrorModal(null);
   };
 
-  // Envío del formulario hacia POST /api/cheques o PUT /api/cheques/:id
   const guardarCheque = async (e) => {
     e.preventDefault();
     setErrorModal(null);
@@ -105,7 +100,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     }
   };
 
-  // Confirmación y borrado hacia DELETE /api/cheques/:id
   const manejarEliminacion = async (cheque) => {
     const confirmado = window.confirm(
       `¿Seguro que querés eliminar el cheque Nº ${cheque.numero} (${cheque.proveedor})?`
@@ -138,7 +132,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
 
   return (
     <main className="contenido-principal">
-      {/* 1. ENCABEZADO */}
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h2 className="titulo-mono">Cheques</h2>
@@ -163,7 +156,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
         </div>
       </header>
 
-      {/* MENSAJE DE CONFIRMACIÓN DE ACCIÓN */}
       {mensajeExito && (
         <div role="status" style={{
           marginTop: '1rem',
@@ -178,7 +170,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
         </div>
       )}
 
-      {/* 2. TARJETAS DE RESUMEN */}
       <section className="contenedor-tarjetas" style={{ marginTop: '2rem' }}>
         <TarjetaResumen titulo="Total cheques" numero={totalCheques} colorBorde="borde-gris" />
         <TarjetaResumen titulo="Próx. a vencer" numero={totalProximos} colorBorde="borde-rojo" />
@@ -186,7 +177,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
         <TarjetaResumen titulo="Monto total" numero={`$${montoTotal.toLocaleString('es-AR')}`} colorBorde="borde-verde" />
       </section>
 
-      {/* 3. BARRA DE FILTROS */}
       <section style={{ marginTop: '2rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', padding: '1rem', backgroundColor: 'white', border: '1px solid var(--borde-suave)', borderRadius: '8px' }}>
         <div style={{ flex: 1, minWidth: '220px', display: 'flex', alignItems: 'center', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px' }}>
           <span style={{ marginRight: '10px' }}>🔍</span>
@@ -223,7 +213,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
         </select>
       </section>
 
-      {/* 4. TABLA PRINCIPAL */}
       <section style={{ marginTop: '1rem', backgroundColor: 'white', border: '1px solid var(--borde-suave)', borderRadius: '8px', overflowX: 'auto' }}>
         {cargando && <p style={{ padding: '2rem', textAlign: 'center' }}>Cargando base de datos...</p>}
         {error && <p style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-rojo)' }}>{error}</p>}
@@ -314,7 +303,6 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
         )}
       </section>
 
-      {/* VENTANA MODAL PARA CREAR / EDITAR CHEQUE */}
       {modalAbierto && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: 'white', padding: '2rem', borderRadius: '8px', width: '90%', maxWidth: '400px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
@@ -335,34 +323,4 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
               </div>
               <div>
                 <label htmlFor="campo-proveedor" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.3rem' }}>Proveedor</label>
-                <input id="campo-proveedor" type="text" placeholder="Ej: Semillas SA" value={nuevoProveedor} onChange={e => setNuevoProveedor(e.target.value)} required style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px' }} />
-              </div>
-              <div>
-                <label htmlFor="campo-banco" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.3rem' }}>Banco</label>
-                <select id="campo-banco" value={nuevoBanco} onChange={e => setNuevoBanco(e.target.value)} style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px', backgroundColor: 'white' }}>
-                  <option value="Nación">Nación</option>
-                  <option value="Galicia">Galicia</option>
-                  <option value="Santander">Santander</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="campo-monto" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.3rem' }}>Monto ($)</label>
-                <input id="campo-monto" type="text" inputMode="numeric" placeholder="Ej: 1.500.000" value={nuevoMonto} onChange={e => setNuevoMonto(formatearMiles(e.target.value))} required style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px' }} />
-              </div>
-              <div>
-                <label htmlFor="campo-fecha" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.3rem' }}>Fecha de Pago</label>
-                <input id="campo-fecha" type="date" value={nuevaFecha} onChange={e => setNuevaFecha(e.target.value)} required style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px' }} />
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
-                <button type="button" onClick={cerrarModal} style={{ padding: '0.5rem 1rem', backgroundColor: '#e0e0e0', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cancelar</button>
-                <button type="submit" style={{ padding: '0.5rem 1rem', backgroundColor: '#2d6a4f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
-                  {chequeEditando ? 'Guardar Cambios' : 'Guardar'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </main>
-  )
-}
+                <input id="campo
