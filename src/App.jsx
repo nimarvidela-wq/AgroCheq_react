@@ -89,7 +89,16 @@ function App() {
         usuarioId: usuario.id
       })
     });
-    // PUT: Editar cheque existente en el servidor y actualizar estado global
+
+    const data = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(data.error || 'No se pudo guardar el cheque');
+    }
+
+    setChequesCrudos(prevCheques => [data, ...prevCheques]);
+  };
+
   const editarCheque = async (id, datosActualizados) => {
     const respuesta = await fetch(`${API_URL}/cheques/${id}`, {
       method: 'PUT',
@@ -109,15 +118,6 @@ function App() {
     setChequesCrudos(prevCheques =>
       prevCheques.map(cheque => (cheque.id === id ? data : cheque))
     );
-  };
-
-    const data = await respuesta.json();
-
-    if (!respuesta.ok) {
-      throw new Error(data.error || 'No se pudo guardar el cheque');
-    }
-
-    setChequesCrudos(prevCheques => [data, ...prevCheques]);
   };
 
   const eliminarCheque = async (id) => {
