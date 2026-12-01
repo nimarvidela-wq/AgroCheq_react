@@ -3,10 +3,14 @@ import Sidebar from './components/Sidebar'
 import Login from './components/Login'
 import Inicio from './pages/Inicio'
 import Cheques from './pages/Cheques'
+import Proveedores from './pages/Proveedores'
+import Alertas from './pages/Alertas'
+import Reportes from './pages/Reportes'
+import Configuracion from './pages/Configuracion'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
-const calcularEstadoCheque = (fechaString) => {
+const calcularEstadoCheque = (fechaString, diasAlerta = 5) => {
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);
 
@@ -18,7 +22,7 @@ const calcularEstadoCheque = (fechaString) => {
   const diasParaVencer = Math.round(diferenciaTiempo / (1000 * 3600 * 24));
 
   if (diasParaVencer < 0) return 'Vencido';
-  if (diasParaVencer <= 5) return 'Próximo a vencer';
+  if (diasParaVencer <= diasAlerta) return 'Próximo a vencer';
   return 'Pendiente';
 };
 
@@ -28,8 +32,13 @@ function App() {
     return guardado ? JSON.parse(guardado) : null;
   });
 
+  const [diasAlerta, setDiasAlerta] = useState(() => {
+    const guardado = localStorage.getItem('agrocheq_dias_alerta');
+    return guardado ? Number(guardado) : 5;
+  });
+
   const [pantallaActual, setPantallaActual] = useState('inicio');
-  const [cheques, setCheques] = useState([]);
+  const [chequesCrudos, setChequesCrudos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
@@ -41,11 +50,10 @@ function App() {
   const cerrarSesion = () => {
     localStorage.removeItem('agrocheq_usuario');
     setUsuario(null);
-    setCheques([]);
+    setChequesCrudos([]);
     setPantallaActual('inicio');
   };
 
-  // GET: Cargar lista de cheques del usuario conectado
   useEffect(() => {
     if (!usuario) return;
 
@@ -57,12 +65,8 @@ function App() {
         if (!respuesta.ok) throw new Error('Error al cargar los cheques desde el servidor');
         return respuesta.json();
       })
-      .then(datosCrudos => {
-        const datosProcesados = datosCrudos.map(cheque => ({
-          ...cheque,
-          estado: calcularEstadoCheque(cheque.fechaPago)
-        }));
-        setCheques(datosProcesados);
+      .then(datos => {
+        setChequesCrudos(datos);
         setCargando(false);
       })
       .catch(err => {
@@ -71,7 +75,11 @@ function App() {
       });
   }, [usuario]);
 
-  // POST: Crear nuevo cheque asociado al usuario conectado
+  const cheques = chequesCrudos.map((cheque) => ({
+    ...cheque,
+    estado: calcularEstadoCheque(cheque.fechaPago, diasAlerta)
+  }));
+
   const crearCheque = async (datosNuevoCheque) => {
     const respuesta = await fetch(`${API_URL}/cheques`, {
       method: 'POST',
@@ -88,15 +96,9 @@ function App() {
       throw new Error(data.error || 'No se pudo guardar el cheque');
     }
 
-    const chequeConEstado = {
-      ...data,
-      estado: calcularEstadoCheque(data.fechaPago)
-    };
-
-    setCheques(prevCheques => [chequeConEstado, ...prevCheques]);
+    setChequesCrudos(prevCheques => [data, ...prevCheques]);
   };
 
-  // DELETE: Eliminar cheque en el servidor y quitarlo de la lista
   const eliminarCheque = async (id) => {
     const respuesta = await fetch(`${API_URL}/cheques/${id}`, {
       method: 'DELETE'
@@ -107,7 +109,7 @@ function App() {
       throw new Error(data.error || 'No se pudo eliminar el cheque');
     }
 
-    setCheques(prevCheques => prevCheques.filter(cheque => cheque.id !== id));
+    setChequesCrudos(prevCheques => prevCheques.filter(cheque => cheque.id !== id));
   };
 
   if (!usuario) {
@@ -129,6 +131,27 @@ function App() {
           error={error}
           onCrearCheque={crearCheque}
           onEliminarCheque={eliminarCheque}
+        />
+      )}
+
+      {pantallaActual === 'proveedores' && (
+        <Proveedores cheques={cheques} />
+      )}
+
+      {pantallaActual === 'alertas' && (
+        <Alertas cheques={cheques} />
+      )}
+
+      {pantallaActual === 'reportes' && (
+        <Reportes cheques={cheques} />
+      )}
+
+      {(pantallaActual === 'configuracion' || pantallaActual === 'configuración') && (
+        <Configuracion
+          usuario={usuario}
+          onCerrarSesion={cerrarSesion}
+          diasAlerta={diasAlerta}
+          setDiasAlerta={setDiasAlerta}
         />
       )}
 
