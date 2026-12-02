@@ -23,6 +23,36 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     return soloNumeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   };
 
+  // Máscara automática DD/MM/AAAA mientras se escribe
+  const formatearFechaInput = (valor) => {
+    const soloNumeros = String(valor).replace(/\D/g, '').slice(0, 8);
+    if (soloNumeros.length <= 2) return soloNumeros;
+    if (soloNumeros.length <= 4) return `${soloNumeros.slice(0, 2)}/${soloNumeros.slice(2)}`;
+    return `${soloNumeros.slice(0, 2)}/${soloNumeros.slice(2, 4)}/${soloNumeros.slice(4)}`;
+  };
+
+  // Convierte "02/11/2026" -> "2026-11-02" y valida que exista en el calendario
+  const fechaArgAISO = (fechaArg) => {
+    const partes = String(fechaArg).split('/');
+    if (partes.length !== 3 || partes[2].length !== 4) return null;
+    const [dia, mes, anio] = partes.map(Number);
+    if (mes < 1 || mes > 12 || dia < 1 || dia > 31 || anio < 2000 || anio > 2100) return null;
+
+    const fecha = new Date(anio, mes - 1, dia);
+    if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia) {
+      return null;
+    }
+    return `${String(anio).padStart(4, '0')}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+  };
+
+  // Convierte "2026-11-02" -> "02/11/2026" para mostrar en tabla y edición
+  const fechaISOAArg = (fechaISO) => {
+    if (!fechaISO) return '';
+    const [anio, mes, dia] = String(fechaISO).split('-');
+    if (!anio || !mes || !dia) return fechaISO;
+    return `${dia}/${mes}/${anio}`;
+  };
+
   const mostrarConfirmacion = (texto) => {
     setMensajeExito(texto);
     setTimeout(() => setMensajeExito(null), 3500);
@@ -63,7 +93,7 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     setNuevoProveedor(cheque.proveedor);
     setNuevoBanco(cheque.banco);
     setNuevoMonto(formatearMiles(cheque.monto));
-    setNuevaFecha(cheque.fechaPago);
+    setNuevaFecha(fechaISOAArg(cheque.fechaPago));
     setErrorModal(null);
     setModalAbierto(true);
   };
@@ -78,12 +108,18 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     e.preventDefault();
     setErrorModal(null);
 
+    const fechaISO = fechaArgAISO(nuevaFecha);
+    if (!fechaISO) {
+      setErrorModal('Ingresá una fecha válida en formato DD/MM/AAAA (ej: 02/11/2026).');
+      return;
+    }
+
     const datosCheque = {
       numero: nuevoNumero,
       proveedor: nuevoProveedor,
       banco: nuevoBanco,
       monto: Number(String(nuevoMonto).replace(/\./g, '')),
-      fechaPago: nuevaFecha
+      fechaPago: fechaISO
     };
 
     try {
@@ -118,7 +154,7 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
     if (chequesFiltrados.length === 0) return;
     const encabezados = ['Numero;Proveedor;Banco;Monto;Fecha de Pago;Estado'];
     const filas = chequesFiltrados.map(
-      (c) => `${c.numero};${c.proveedor};${c.banco};${c.monto};${c.fechaPago};${c.estado}`
+      (c) => `${c.numero};${c.proveedor};${c.banco};${c.monto};${fechaISOAArg(c.fechaPago)};${c.estado}`
     );
     const contenido = '\uFEFF' + [encabezados, ...filas].join('\n');
     const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
@@ -252,7 +288,7 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
                       <td style={{ padding: '1rem', fontWeight: 'bold' }}>{cheque.numero}</td>
                       <td>{cheque.proveedor}</td>
                       <td>{cheque.banco}</td>
-                      <td>{cheque.fechaPago}</td>
+                      <td>{fechaISOAArg(cheque.fechaPago)}</td>
                       <td>$ {cheque.monto.toLocaleString('es-AR')}</td>
                       <td>
                         <EtiquetaEstado estado={cheque.estado} />
@@ -338,8 +374,8 @@ export default function Cheques({ cheques, cargando, error, onCrearCheque, onEdi
                 <input id="campo-monto" type="text" inputMode="numeric" placeholder="Ej: 1.500.000" value={nuevoMonto} onChange={e => setNuevoMonto(formatearMiles(e.target.value))} required style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px' }} />
               </div>
               <div>
-                <label htmlFor="campo-fecha" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.3rem' }}>Fecha de Pago</label>
-                <input id="campo-fecha" type="date" value={nuevaFecha} onChange={e => setNuevaFecha(e.target.value)} required style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px' }} />
+                <label htmlFor="campo-fecha" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.3rem' }}>Fecha de Pago (DD/MM/AAAA)</label>
+                <input id="campo-fecha" type="text" inputMode="numeric" placeholder="Ej: 02/11/2026" maxLength={10} value={nuevaFecha} onChange={e => setNuevaFecha(formatearFechaInput(e.target.value))} required style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--borde-suave)', borderRadius: '4px' }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
                 <button type="button" onClick={cerrarModal} style={{ padding: '0.5rem 1rem', backgroundColor: '#e0e0e0', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cancelar</button>
